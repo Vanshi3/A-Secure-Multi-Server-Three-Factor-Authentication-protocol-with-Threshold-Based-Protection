@@ -1,0 +1,41 @@
+free c: channel.
+
+fun h(bitstring): bitstring.
+fun mult(bitstring, bitstring): bitstring.
+
+free P: bitstring.
+
+event UserAccept(bitstring).
+event ServerAccept(bitstring).
+
+process
+(
+  (* USER *)
+  new r1: bitstring;
+  let Di = mult(r1, P) in
+  out(c, Di);
+
+  in(c, Ci: bitstring);
+
+  let Ji = mult(r1, Ci) in
+  let SK = h(Ji) in
+
+  event UserAccept(SK)
+)
+|
+(
+  (* SERVER *)
+  in(c, Di: bitstring);
+
+  new r2: bitstring;
+  let Ci = mult(r2, P) in
+  let Ji = mult(r2, Di) in
+  let SK = h(Ji) in
+
+  out(c, Ci);
+
+  event ServerAccept(SK)
+).
+
+(* QUERY MUST BE AFTER PROCESS DOT *)
+query event(UserAccept(x)) ==> event(ServerAccept(x)).
